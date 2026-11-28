@@ -48,7 +48,9 @@
     position: sticky; top: 0; height: 100svh; overflow: clip;
     display: grid; place-items: center;
   }
-  .collage__fluid { position: absolute; inset: 6svh 12%; }
+  .collage__fluid { position: absolute; inset: 6svh 12%; overflow: clip; }
+  .collage__photo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .collage__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 11 12 / 0.15), rgb(11 11 12 / 0.5) 45%, rgb(11 11 12 / 0.55) 60%, rgb(11 11 12 / 0.2)); }
   .collage__title {
     position: relative; z-index: 1; text-align: center; color: var(--c-white);
     font-size: var(--fs-mega); font-weight: 800; letter-spacing: -0.055em; line-height: 0.92;

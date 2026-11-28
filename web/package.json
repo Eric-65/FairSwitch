@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "images": "node scripts/images.js",
-    "prebuild": "node scripts/images.js"
+    "images": "node scripts/images.js"
   },
   "dependencies": {
     "@fairswitch/evaluator": "*",

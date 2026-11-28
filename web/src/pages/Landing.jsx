@@ -16,18 +16,19 @@ import { useRegistryStats, registryLive } from '../hooks/useChain.js';
 import { useTransitionNavigate } from '../lib/viewTransition.js';
 import { usdt } from '../lib/format.js';
 import { artifact } from '../lib/circuit.js';
+import { IMAGES } from '../lib/images.js';
 import './Landing.css';
 
 const COLLAGE = [
   { slot: 'collage-solar', subject: 'solar', mood: 'aqua', caption: 'Solar Home Kit', cls: 'c1', speed: 18 },
   { slot: 'collage-freezer', subject: 'freezer', mood: 'black', caption: 'Chest Freezer', cls: 'c2', speed: -12 },
   { slot: 'collage-battery', subject: 'battery', mood: 'ember', caption: 'E-bike Battery', cls: 'c3', speed: 26 },
-  { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', cls: 'c4', speed: -8 },
-  { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'ESP32 + Relay', cls: 'c5', speed: 14 },
+  { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', cls: 'c4', speed: -8, focus: '66% 55%' },
+  { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'Controller + Relay', cls: 'c5', speed: 14, focus: '62% 45%' },
 ];
 
 const PANELS = [
-  { slot: 'panel-solar', subject: 'solar', mood: 'aqua', label: 'Energy', title: 'Solar Home Kits', sub: 'Pay daily, own it in months' },
+  { slot: 'panel-solar', subject: 'solar', mood: 'aqua', label: 'Energy', title: 'Solar Home Kits', sub: 'Pay daily, own it in months', focus: '62% 50%' },
   { slot: 'panel-freezer', subject: 'freezer', mood: 'black', label: 'Cold storage', title: 'Shared Freezers', sub: 'Pay per day, rules on display' },
   { slot: 'panel-ebike', subject: 'battery', mood: 'ember', label: 'Mobility', title: 'E-bike Batteries', sub: 'Swap, pay, ride' },
 ];
@@ -114,7 +115,14 @@ export default function Landing() {
         {/* ── Collage ────────────────────────────────────── */}
         <section className="collage" aria-labelledby="collage-title">
           <div className="collage__stage">
-            <div className="collage__fluid"><FluidCanvas variant="collage" /></div>
+            <div className="collage__fluid">
+              {IMAGES['collage-bg'] ? (
+                <>
+                  <Picture slot="collage-bg" alt="" focus="50% 30%" sizes="(min-width: 64rem) 76vw, 76vw" className="collage__photo" />
+                  <div className="collage__shade" aria-hidden="true" />
+                </>
+              ) : <FluidCanvas variant="collage" />}
+            </div>
             <h2 id="collage-title" className="collage__title">
               Machines that play fair today &amp; stay yours tomorrow.
             </h2>
@@ -122,7 +130,7 @@ export default function Landing() {
           <ul role="list" className="collage__cards">
             {COLLAGE.map((c) => (
               <li key={c.slot} className={`ccard ${c.cls} parallax`} style={{ '--speed': c.speed }}>
-                <Picture slot={c.slot} subject={c.subject} mood={c.mood} alt={c.caption} sizes="(min-width: 64rem) 30vw, 55vw" />
+                <Picture slot={c.slot} subject={c.subject} mood={c.mood} alt={c.caption} focus={c.focus} sizes="(min-width: 64rem) 30vw, 55vw" />
                 <p className="ccard__cap">{c.caption}</p>
               </li>
             ))}
@@ -133,7 +141,7 @@ export default function Landing() {
         <section className="panels" aria-label="Use cases">
           {PANELS.map((p, i) => (
             <article key={p.slot} className="panel" style={{ zIndex: i + 1 }}>
-              <Picture slot={p.slot} subject={p.subject} mood={p.mood} className="panel__bg" alt="" />
+              <Picture slot={p.slot} subject={p.subject} mood={p.mood} className="panel__bg" alt="" focus={p.focus} />
               <div className="panel__shade" aria-hidden="true" />
               <div className="panel__text">
                 <p className="panel__label">{p.label}</p>

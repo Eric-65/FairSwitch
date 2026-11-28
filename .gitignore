@@ -9,5 +9,3 @@ contracts/cache/
 contracts/broadcast/
 .DS_Store
 
-# generated image variants (sources are committed)
-web/public/img/*-[0-9]*.*
