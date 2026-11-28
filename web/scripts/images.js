@@ -3,7 +3,6 @@
 // Run: npm run images -w @fairswitch/web   (also runs before every build)
 import { readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, parse } from 'node:path';
-import sharp from 'sharp';
 
 const DIR = new URL('../public/img/', import.meta.url).pathname;
 const OUT = new URL('../src/lib/images.js', import.meta.url).pathname;
@@ -11,6 +10,8 @@ const WIDTHS = [640, 1080, 1600, 2400];
 
 const sources = readdirSync(DIR).filter((f) => /^[a-z0-9-]+\.(jpe?g|png)$/i.test(f) && !/-\d+\.(jpe?g|png)$/i.test(f));
 const manifest = {};
+// Load sharp only when there is something to convert, so builds without images never depend on it.
+const sharp = sources.length ? (await import('sharp')).default : null;
 for (const f of sources) {
   const slot = parse(f).name;
   const img = sharp(join(DIR, f));
