@@ -36,7 +36,7 @@ export const IMAGES = {
       1600
     ],
     "w": 1600,
-    "h": 2258
+    "h": 2398
   },
   "panel-solar": {
     "widths": [
