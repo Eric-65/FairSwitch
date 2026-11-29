@@ -14,13 +14,20 @@ const ROWS = [
   { to: '/circuit', label: 'Circuit' },
 ];
 
-export default function Header({ hideWordmark = false }) {
+export default function Header({ hideWordmark = false, tone = 'dark' }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const id = useId();
   const reduce = useReducedMotion();
   const { pathname } = useLocation();
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
@@ -31,7 +38,7 @@ export default function Header({ hideWordmark = false }) {
 
   return (
     <>
-      <header className="site-header">
+      <header className={`site-header site-header--${tone} ${scrolled && !open ? 'is-scrolled' : ''}`}>
         <div className={`site-header__mark ${hideWordmark && !open ? 'is-hidden' : ''}`}>
           <Wordmark />
         </div>

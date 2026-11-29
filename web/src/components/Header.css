@@ -6,6 +6,16 @@
     pointer-events: none;
   }
   .site-header > * { pointer-events: auto; }
+  /* Once scrolled, content slides under a soft blurred band instead of colliding with the wordmark. */
+  .site-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    opacity: 0; transition: opacity var(--d-3) var(--ease-out);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background: rgb(11 11 12 / 0.72);
+    -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent);
+  }
+  .site-header--light::before { background: rgb(243 244 245 / 0.8); }
+  .site-header.is-scrolled::before { opacity: 1; }
   .site-header__mark .wordmark { font-size: clamp(1.75rem, 8vw, 2.5rem); }
   .site-header__mark { transition: opacity var(--d-3) var(--ease-out); }
   .site-header__mark.is-hidden { opacity: 0; pointer-events: none; }

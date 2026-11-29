@@ -71,7 +71,7 @@ export default function Operator() {
 
   return (
     <>
-      <Header />
+      <Header tone="light" />
       <main id="main" className="op">
         <section className="op__head on-orange">
           <div className="wrap">

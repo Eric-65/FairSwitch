@@ -111,7 +111,7 @@ export default function DeviceStatus() {
 
   return (
     <>
-      <Header />
+      <Header tone="light" />
       <main id="main" className="ds">
         <div className="wrap">
           <p className="ds__label">
