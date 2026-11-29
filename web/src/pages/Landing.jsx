@@ -22,15 +22,15 @@ import './Landing.css';
 const COLLAGE = [
   { slot: 'collage-solar', subject: 'solar', mood: 'aqua', caption: 'Solar Home Kit', alt: 'A technician in a hard hat standing among rooftop solar panels', focus: '62% 45%', cls: 'c1', speed: 18 },
   { slot: 'collage-freezer', subject: 'freezer', mood: 'black', caption: 'Chest Freezer', alt: 'A shopping cart in front of glass-door supermarket freezers', focus: '58% 50%', cls: 'c2', speed: -12 },
-  { slot: 'collage-battery', subject: 'battery', mood: 'ember', caption: 'E-bike Battery', cls: 'c3', speed: 26 },
+  { slot: 'collage-battery', subject: 'battery', mood: 'ember', caption: 'E-bike Battery', alt: 'Close-up of a battery’s terminals on a wooden table', focus: '58% 55%', cls: 'c3', speed: 26 },
   { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', alt: 'A row of front-loading machines in a laundromat', cls: 'c4', speed: -8, focus: '66% 55%' },
   { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'Controller + Relay', alt: 'Hands wiring relay modules in an electrical cabinet', cls: 'c5', speed: 14, focus: '62% 45%' },
 ];
 
 const PANELS = [
   { slot: 'panel-solar', subject: 'solar', mood: 'aqua', label: 'Energy', title: 'Solar Home Kits', sub: 'Pay daily, own it in months', focus: '62% 50%' },
-  { slot: 'panel-freezer', subject: 'freezer', mood: 'black', label: 'Cold storage', title: 'Shared Freezers', sub: 'Pay per day, rules on display' },
-  { slot: 'panel-ebike', subject: 'battery', mood: 'ember', label: 'Mobility', title: 'E-bike Batteries', sub: 'Swap, pay, ride' },
+  { slot: 'panel-freezer', subject: 'freezer', mood: 'black', label: 'Cold storage', title: 'Shared Freezers', sub: 'Pay per day, rules on display', focus: '50% 50%' },
+  { slot: 'panel-ebike', subject: 'battery', mood: 'ember', label: 'Mobility', title: 'E-bike Batteries', sub: 'Swap, pay, ride', focus: '38% 55%' },
 ];
 
 const STEPS = [
