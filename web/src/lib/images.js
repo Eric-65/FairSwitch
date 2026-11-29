@@ -29,6 +29,15 @@ export const IMAGES = {
     "w": 2400,
     "h": 1600
   },
+  "hero-bg": {
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "w": 1600,
+    "h": 2258
+  },
   "panel-solar": {
     "widths": [
       640,

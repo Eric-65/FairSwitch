@@ -93,8 +93,10 @@ export default function Landing() {
       <main id="main">
         {/* ── Hero ───────────────────────────────────────── */}
         <section className="hero" ref={heroRef} aria-labelledby="hero-title">
-          <FluidCanvas variant="hero" />
-          <div className="hero__scrim" aria-hidden="true" />
+          {IMAGES['hero-bg'] ? (
+            <Picture slot="hero-bg" alt="" eager focus="38% 28%" className="hero__photo" />
+          ) : <FluidCanvas variant="hero" />}
+          <div className={`hero__scrim ${IMAGES['hero-bg'] ? 'hero__scrim--photo' : ''}`} aria-hidden="true" />
           <CrosshairGrid />
           <div className="hero__content">
             <h1 id="hero-title" className="hero__title">
