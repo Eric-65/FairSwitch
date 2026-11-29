@@ -21,10 +21,12 @@ export const IMAGES = {
   },
   "collage-freezer": {
     "widths": [
-      640
+      640,
+      1080,
+      1600
     ],
-    "w": 1024,
-    "h": 1024
+    "w": 2000,
+    "h": 1150
   },
   "collage-laundry": {
     "widths": [
@@ -38,10 +40,12 @@ export const IMAGES = {
   },
   "collage-solar": {
     "widths": [
-      640
+      640,
+      1080,
+      1600
     ],
-    "w": 928,
-    "h": 1152
+    "w": 2000,
+    "h": 1334
   },
   "hero-bg": {
     "widths": [

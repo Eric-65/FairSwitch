@@ -20,8 +20,8 @@ import { IMAGES } from '../lib/images.js';
 import './Landing.css';
 
 const COLLAGE = [
-  { slot: 'collage-solar', subject: 'solar', mood: 'aqua', caption: 'Solar Home Kit', alt: 'A portable power station connected to a small folding solar panel', focus: '42% 55%', cls: 'c1', speed: 18 },
-  { slot: 'collage-freezer', subject: 'freezer', mood: 'black', caption: 'Chest Freezer', alt: 'A white chest freezer with cold mist rising from the open lid', cls: 'c2', speed: -12 },
+  { slot: 'collage-solar', subject: 'solar', mood: 'aqua', caption: 'Solar Home Kit', alt: 'A technician in a hard hat standing among rooftop solar panels', focus: '62% 45%', cls: 'c1', speed: 18 },
+  { slot: 'collage-freezer', subject: 'freezer', mood: 'black', caption: 'Chest Freezer', alt: 'A shopping cart in front of glass-door supermarket freezers', focus: '58% 50%', cls: 'c2', speed: -12 },
   { slot: 'collage-battery', subject: 'battery', mood: 'ember', caption: 'E-bike Battery', cls: 'c3', speed: 26 },
   { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', alt: 'A row of front-loading machines in a laundromat', cls: 'c4', speed: -8, focus: '66% 55%' },
   { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'Controller + Relay', alt: 'Hands wiring relay modules in an electrical cabinet', cls: 'c5', speed: 14, focus: '62% 45%' },
