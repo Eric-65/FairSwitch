@@ -89,6 +89,12 @@
   .c4 { top: 58%; right: 4%; aspect-ratio: 4 / 5; }
   .c5 { top: 79%; left: 12%; width: 60%; aspect-ratio: 3 / 2; }
   .c4 .ccard__cap { color: var(--c-graphite-2); }
+  /* Real photos: dark fade under the caption so it reads on light products. */
+  .ccard:has(picture)::after {
+    content: ''; position: absolute; inset: auto 0 0 0; height: 38%; pointer-events: none;
+    background: linear-gradient(transparent, rgb(11 11 12 / 0.62));
+  }
+  .ccard:has(picture) .ccard__cap { z-index: 1; color: rgb(255 255 255 / 0.95); }
   @media (min-width: 64rem) {
     .collage { height: 260svh; }
     .ccard { width: 28%; }
