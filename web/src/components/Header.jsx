@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { NavLink, useLocation } from 'react-router-dom';
 import Wordmark from './Wordmark.jsx';
@@ -14,20 +14,47 @@ const ROWS = [
   { to: '/circuit', label: 'Circuit' },
 ];
 
-export default function Header({ hideWordmark = false, tone = 'dark' }) {
+// Reads the background behind the header so the scrolled band matches it (light or dark).
+function toneBelow(y) {
+  let el = document.elementFromPoint(Math.round(window.innerWidth / 2), y);
+  while (el && el !== document.documentElement) {
+    const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+    if (c && (c.length < 4 || Number(c[3]) > 0.5)) {
+      const [r, g, b] = c.map(Number);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b > 140 ? 'light' : 'dark';
+    }
+    el = el.parentElement;
+  }
+  return null;
+}
+
+export default function Header({ hideWordmark = false, tone = 'auto' }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [autoTone, setAutoTone] = useState('dark');
+  const headerRef = useRef(null);
   const id = useId();
   const reduce = useReducedMotion();
   const { pathname } = useLocation();
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 12);
-    on();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 12);
+      const h = headerRef.current;
+      if (tone !== 'auto' || !h) return;
+      h.style.visibility = 'hidden'; // look through the header itself
+      const t = toneBelow(Math.max(0, h.getBoundingClientRect().bottom - 4));
+      h.style.visibility = '';
+      if (t) setAutoTone(t);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, [tone]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
@@ -38,7 +65,7 @@ export default function Header({ hideWordmark = false, tone = 'dark' }) {
 
   return (
     <>
-      <header className={`site-header site-header--${tone} ${scrolled && !open ? 'is-scrolled' : ''}`}>
+      <header ref={headerRef} className={`site-header site-header--${tone === 'auto' ? autoTone : tone} ${scrolled && !open ? 'is-scrolled' : ''}`}>
         <div className={`site-header__mark ${hideWordmark && !open ? 'is-hidden' : ''}`}>
           <Wordmark />
         </div>
