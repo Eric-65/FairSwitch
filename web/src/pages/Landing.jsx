@@ -23,8 +23,8 @@ const COLLAGE = [
   { slot: 'collage-solar', subject: 'solar', mood: 'aqua', caption: 'Solar Home Kit', cls: 'c1', speed: 18 },
   { slot: 'collage-freezer', subject: 'freezer', mood: 'black', caption: 'Chest Freezer', cls: 'c2', speed: -12 },
   { slot: 'collage-battery', subject: 'battery', mood: 'ember', caption: 'E-bike Battery', cls: 'c3', speed: 26 },
-  { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', cls: 'c4', speed: -8, focus: '66% 55%' },
-  { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'Controller + Relay', cls: 'c5', speed: 14, focus: '62% 45%' },
+  { slot: 'collage-laundry', subject: 'laundry', mood: 'neutral', caption: 'Laundry Machine', alt: 'A row of front-loading machines in a laundromat', cls: 'c4', speed: -8, focus: '66% 55%' },
+  { slot: 'collage-esp32', subject: 'esp32', mood: 'black', caption: 'Controller + Relay', alt: 'Hands wiring relay modules in an electrical cabinet', cls: 'c5', speed: 14, focus: '62% 45%' },
 ];
 
 const PANELS = [
@@ -132,7 +132,7 @@ export default function Landing() {
           <ul role="list" className="collage__cards">
             {COLLAGE.map((c) => (
               <li key={c.slot} className={`ccard ${c.cls} parallax`} style={{ '--speed': c.speed }}>
-                <Picture slot={c.slot} subject={c.subject} mood={c.mood} alt={c.caption} focus={c.focus} sizes="(min-width: 64rem) 30vw, 55vw" />
+                <Picture slot={c.slot} subject={c.subject} mood={c.mood} alt={c.alt ?? ''} focus={c.focus} sizes="(min-width: 64rem) 30vw, 55vw" />
                 <p className="ccard__cap">{c.caption}</p>
               </li>
             ))}
