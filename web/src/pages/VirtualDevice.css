@@ -18,27 +18,28 @@
   }
   .vd__studio::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: 12%; height: 6%; border-radius: 50%; background: rgb(0 0 0 / 0.6); filter: blur(12px); }
 
-  /* Studio photo behind the drawn bulb (placeholder gradient shows if the image is missing). */
+  /* The studio photo is the machine: the room lights up when the relay is on. */
   .vd__backdrop { position: absolute; inset: 0; z-index: 0; }
   .vd__backdrop.pic--placeholder { display: none; }
-  .vd__backdrop img { filter: brightness(0.85); transform: scale(1.3) translateY(-13%); transform-origin: 50% 50%; }
+  .vd__backdrop img {
+    transform: scale(1.3) translateY(-13%); transform-origin: 50% 50%;
+    filter: brightness(0.3) saturate(0.6); transition: filter var(--d-5) var(--ease-out);
+  }
   .vd__studio::after { z-index: 0; }
-  .vd__relay { z-index: 1; }
-  .bulb { width: 52%; position: relative; z-index: 1; --glow-core: transparent; }
-  .bulb--off .bulb__glass { stroke: #7a7c82; }
-  .bulb--off .bulb__filament { stroke: #7a7c82; }
-  .bulb__glass { fill: rgb(255 255 255 / 0.04); stroke: #55575c; stroke-width: 2; transition: fill var(--d-4), stroke var(--d-4); }
-  .bulb__filament { fill: none; stroke: #55575c; stroke-width: 2.5; stroke-linejoin: round; transition: stroke var(--d-4); }
-  .bulb__base { fill: #2a2b2e; stroke: #3a3b3f; }
-  .bulb__halo { opacity: 0; transition: opacity var(--d-5) var(--ease-out); }
-  .bulb--on, .bulb--owned { --glow-core: rgb(255 120 50 / 0.75); }
-  .bulb--on .bulb__halo, .bulb--owned .bulb__halo, .bulb--grace .bulb__halo { opacity: 1; }
-  .bulb--on .bulb__glass, .bulb--owned .bulb__glass { fill: rgb(255 150 90 / 0.25); stroke: #ffb38a; }
-  .bulb--on .bulb__filament, .bulb--owned .bulb__filament { stroke: #fff1e6; filter: drop-shadow(0 0 6px var(--c-signal)); }
-  .bulb--grace { --glow-core: rgb(18 179 214 / 0.6); }
-  .bulb--grace .bulb__glass { fill: rgb(18 179 214 / 0.18); stroke: var(--c-aqua-2); }
-  .bulb--grace .bulb__filament { stroke: #dffbff; animation: pulse 2.4s var(--ease-in-out) infinite; }
-  .bulb--owned .bulb__halo { filter: drop-shadow(0 0 12px var(--c-volt)); }
+  .vd__light {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+    background:
+      radial-gradient(45% 22% at 50% 8%, var(--light-core), transparent 70%),
+      radial-gradient(60% 30% at 50% 78%, var(--light-floor), transparent 75%);
+    mix-blend-mode: screen; transition: opacity var(--d-5) var(--ease-out);
+  }
+  .vd__studio--on, .vd__studio--owned { --light-core: rgb(255 140 70 / 0.55); --light-floor: rgb(255 110 40 / 0.35); }
+  .vd__studio--grace { --light-core: rgb(18 179 214 / 0.45); --light-floor: rgb(18 179 214 / 0.25); }
+  .vd__studio--on .vd__backdrop img, .vd__studio--owned .vd__backdrop img { filter: brightness(1.05) saturate(1) sepia(0.25); }
+  .vd__studio--grace .vd__backdrop img { filter: brightness(0.75) saturate(0.8); }
+  .vd__studio--on .vd__light, .vd__studio--owned .vd__light { opacity: 1; }
+  .vd__studio--grace .vd__light { opacity: 1; animation: pulse 2.4s var(--ease-in-out) infinite; }
+  @media (prefers-reduced-motion: reduce) { .vd__studio--grace .vd__light { animation: none; } }
 
   .vd__relay {
     position: absolute; right: 7%; bottom: 7%; z-index: 1; width: 3.2rem; height: 2rem;

@@ -20,25 +20,6 @@ import './VirtualDevice.css';
 
 const shortHash = (h) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
-function Bulb({ state }) {
-  return (
-    <svg className={`bulb bulb--${state}`} viewBox="0 0 120 160" aria-hidden="true">
-      <defs>
-        <radialGradient id="bulbGlow" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="var(--glow-core)" />
-          <stop offset="100%" stopColor="var(--glow-core)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle className="bulb__halo" cx="60" cy="58" r="58" fill="url(#bulbGlow)" />
-      <path className="bulb__glass" d="M40 96 C40 80 22 72 22 52 A38 38 0 0 1 98 52 C98 72 80 80 80 96 Z" />
-      <path className="bulb__filament" d="M48 88 L52 58 L58 68 L62 58 L66 68 L72 58 L72 88" />
-      <rect className="bulb__base" x="42" y="100" width="36" height="8" rx="2" />
-      <rect className="bulb__base" x="44" y="111" width="32" height="7" rx="2" />
-      <rect className="bulb__base" x="50" y="121" width="20" height="8" rx="3" />
-    </svg>
-  );
-}
-
 function Bits({ label, names, values, outputs }) {
   return (
     <div className="bits">
@@ -67,7 +48,7 @@ export default function VirtualDevice() {
   const running = !!pin;
   const outputs = running ? sim.outputs : [0, 0, 0];
   const state = !running ? 'off' : stateFrom({ owned: sim.owned, relayOn: sim.relayOn, graceWarning: sim.graceWarning });
-  const bulb = !running ? 'off' : sim.relayOn ? (sim.graceWarning ? 'grace' : sim.owned ? 'owned' : 'on') : 'off';
+  const light = !running ? 'off' : sim.relayOn ? (sim.graceWarning ? 'grace' : sim.owned ? 'owned' : 'on') : 'off';
   const left = sim.deviceLedger.paidUntil - sim.now;
   const graceLeft = sim.deviceLedger.paidUntil + sim.terms.graceDays * 86400 - sim.now;
   const progress = Number((sim.ledger.totalPaid * 1000n) / sim.terms.price) / 10;
@@ -119,9 +100,10 @@ export default function VirtualDevice() {
           <div className="vd__grid">
             {/* ── Product card ── */}
             <section className="vd__card" aria-label="Virtual device">
-              <div className="vd__studio">
+              {/* The room is the machine's output: lit when the relay is on, dark when it's off. */}
+              <div className={`vd__studio vd__studio--${light}`}>
                 <Picture slot="device-studio" alt="" focus="50% 45%" className="vd__backdrop" sizes="(min-width: 64rem) 45vw, 92vw" />
-                <Bulb state={bulb} />
+                <span className="vd__light" aria-hidden="true" />
                 <div className={`vd__relay ${outputs[1] ? 'is-on' : ''}`} aria-hidden="true">
                   <span className="vd__relay-arm" />
                 </div>
