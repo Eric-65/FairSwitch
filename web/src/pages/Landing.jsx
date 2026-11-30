@@ -120,7 +120,7 @@ export default function Landing() {
             <div className="collage__fluid">
               {IMAGES['collage-bg'] ? (
                 <>
-                  <Picture slot="collage-bg" alt="" focus="50% 30%" sizes="(min-width: 64rem) 76vw, 76vw" className="collage__photo" />
+                  <Picture slot="collage-bg" alt="" focus="34% 50%" sizes="(min-width: 64rem) 76vw, 76vw" className="collage__photo" />
                   <div className="collage__shade" aria-hidden="true" />
                 </>
               ) : <FluidCanvas variant="collage" />}
