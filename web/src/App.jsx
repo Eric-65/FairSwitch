@@ -4,6 +4,7 @@ import { WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { wagmiConfig } from './lib/wagmi.js';
 import { ToastProvider } from './components/Toaster.jsx';
+import { WalletModalProvider } from './components/WalletModal.jsx';
 import Landing from './pages/Landing.jsx';
 
 // Landing is eager (LCP); every other route is code-split.
@@ -35,6 +36,7 @@ export default function App() {
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
+          <WalletModalProvider>
           <a className="skip-link" href="#main">Skip to content</a>
           <ScrollToTop />
           <Suspense fallback={<Loading />}>
@@ -47,6 +49,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          </WalletModalProvider>
         </ToastProvider>
       </QueryClientProvider>
     </WagmiProvider>

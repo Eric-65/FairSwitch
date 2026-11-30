@@ -11,6 +11,7 @@ import Ring from '../components/Ring.jsx';
 import TextLink from '../components/TextLink.jsx';
 import Footer from '../components/Footer.jsx';
 import { useToast } from '../components/Toaster.jsx';
+import { useWalletModal } from '../components/WalletModal.jsx';
 import { useSimDevice } from '../hooks/useSimDevice.js';
 import { useRegistryDevice, registryLive } from '../hooks/useChain.js';
 import { ADDR, CHAIN_ID } from '../config.js';
@@ -35,6 +36,7 @@ export default function DeviceStatus() {
   const demo = !registryLive || raw === 'demo';
   const deviceId = useMemo(() => toDeviceId(raw), [raw]);
   const toast = useToast();
+  const walletModal = useWalletModal();
   const sim = useSimDevice();
   const chain = useRegistryDevice(demo ? null : deviceId);
   const { address, chainId } = useAccount();
@@ -186,7 +188,7 @@ export default function DeviceStatus() {
         </div>
       )}
       {view && !view.owned && (demo || canPayLive) && <FloatingCta onClick={() => setSheet(true)}>Pay with USDT</FloatingCta>}
-      {view && !view.owned && !demo && !canPayLive && <FloatingCta onClick={() => document.querySelector('.ds__wallet button')?.focus()}>Connect to pay</FloatingCta>}
+      {view && !view.owned && !demo && !canPayLive && <FloatingCta onClick={walletModal.open}>Connect to pay</FloatingCta>}
     </>
   );
 }

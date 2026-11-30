@@ -9,6 +9,8 @@
   .wallet__btn--ghost { background: transparent !important; color: inherit !important; border: 1px solid currentColor; }
   .wallet__btn:disabled { opacity: 0.6; }
   .wallet__addr { display: inline-flex; align-items: center; gap: 0.5em; font-family: var(--font-mono); font-size: 0.9em; }
+  .wallet__addr img { border-radius: 4px; }
+  .wallet__net { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: var(--r-pill); border: 1px solid currentColor; opacity: 0.8; }
   .wallet__hint { width: 100%; font-size: 0.85em; color: var(--c-slate-1); }
   .wallet--dark .wallet__hint { color: var(--c-slate-2); }
 }
