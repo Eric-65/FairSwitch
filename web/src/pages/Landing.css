@@ -16,12 +16,13 @@
         rgb(14 10 8 / 0.45) 52%, rgb(12 9 7 / 0.78) 72%, rgb(12 9 7 / 0.6) 100%) !important;
   }
   @media (min-width: 64rem) {
-    /* Desktop: full-bleed; headline over the darker bulb glass on the left, bokeh glows free on the right. */
+    /* Desktop: full-bleed with the bulb pushed right; a strong left fade keeps the headline readable over the grey glow. */
     .hero:has(.hero__photo) { background: #0b0b0c; }
-    .hero__photo img { object-position: 50% 50% !important; }
+    .hero__photo { left: auto; width: 72%; }
+    .hero__photo img { object-position: 55% 45% !important; }
     .hero__scrim--photo {
       background:
-        linear-gradient(90deg, rgb(8 8 9 / 0.88) 0%, rgb(8 8 9 / 0.6) 38%, transparent 62%),
+        linear-gradient(90deg, #0b0b0c 0%, #0b0b0c 28%, rgb(11 11 12 / 0.75) 42%, transparent 62%),
         linear-gradient(180deg, transparent 55%, rgb(8 8 9 / 0.6) 100%) !important;
     }
   }
