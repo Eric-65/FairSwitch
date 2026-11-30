@@ -41,7 +41,9 @@ function useAvailability(connectors) {
   const [ready, setReady] = useState({});
   useEffect(() => {
     let live = true;
-    const check = () => Promise.all(connectors.map(async (c) => {
+    // WalletConnect is never "detected" here, and probing it would load its SDK on every page.
+    const local = connectors.filter((c) => c.id !== 'walletConnect');
+    const check = () => Promise.all(local.map(async (c) => {
       try { return [c.uid, !!(await c.getProvider())]; } catch { return [c.uid, false]; }
     })).then((pairs) => { if (live) setReady(Object.fromEntries(pairs)); });
     check();
@@ -80,7 +82,12 @@ function useWalletRows() {
     if (generic && avail[generic.uid] && !anyDetected && !genericIsHidden) {
       others.push({ key: 'injected', name: 'Browser wallet', monogram: 'W', connector: generic, note: 'Detected in this browser' });
     }
-    return { known, others };
+    const wcConnector = connectors.find((c) => c.id === 'walletConnect');
+    const wc = wcConnector ? {
+      key: 'wc', name: 'WalletConnect', monogram: 'WC', connector: wcConnector, isWc: true,
+      note: isMobile() ? 'Stay in this browser, approve in your wallet app' : 'Scan a QR code with OKX Wallet or MetaMask',
+    } : null;
+    return { known, others, wc };
   }, [connectors, avail]);
 }
 
@@ -99,15 +106,17 @@ function useConnectFlow() {
     let res;
     try {
       if (isConnected) await disconnectAsync();
-      res = await withTimeout(connectAsync({ connector: row.connector }), 60_000);
+      if (row.isWc) toast({ key: 'chain', tone: 'pending', title: 'WalletConnect', body: isMobile() ? 'Pick your wallet app, approve there, then come back to this tab.' : 'Scan the QR code with OKX Wallet or MetaMask on your phone.' });
+      // WalletConnect waits for a QR scan or a trip to the wallet app, so give it longer.
+      res = await withTimeout(connectAsync({ connector: row.connector }), row.isWc ? 300_000 : 60_000);
     } catch (e) {
       const message = walletErrorMessage(e, row.name);
       const cancelled = /cancel|reject/i.test(message) && !/X Layer/.test(message);
-      if (!onConnected) toast({ tone: cancelled ? undefined : 'error', title: cancelled ? 'Connection cancelled' : 'Couldn’t connect', body: message });
+      if (!onConnected) toast({ key: 'chain', tone: cancelled ? undefined : 'error', title: cancelled ? 'Connection cancelled' : 'Couldn’t connect', body: message });
       return { message, cancelled };
     }
     onConnected?.();
-    if (res.chainId === CHAIN_ID) { toast({ title: `Connected with ${row.name}`, body: 'You’re on X Layer.' }); return null; }
+    if (res.chainId === CHAIN_ID) { toast({ key: 'chain', title: `Connected with ${row.name}`, body: 'You’re on X Layer.' }); return null; }
     toast({ key: 'chain', tone: 'pending', title: `Approve X Layer in ${row.name}`, body: 'Your wallet should ask to add or switch to X Layer. If nothing appears, open the wallet app.' });
     try {
       await withTimeout(switchChainAsync({ chainId: CHAIN_ID, connector: row.connector }), 90_000);
@@ -147,6 +156,8 @@ function WalletModal({ onClose, rows, connectTo }) {
   }, [onClose]);
 
   async function connect(row) {
+    // WalletConnect shows its own QR / wallet list; step out of the way and report via toasts.
+    if (row.isWc) { onClose(); connectTo(row); return; }
     setBusy(row.key); setError(null);
     const err = await connectTo(row, () => { setBusy(null); onClose(); });
     if (err) { setError(err.message); setBusy(null); }
@@ -154,7 +165,8 @@ function WalletModal({ onClose, rows, connectTo }) {
 
   function Row({ row }) {
     const detected = !!row.connector;
-    const label = detected ? (busy === row.key ? 'Check wallet…' : 'Detected') : mobile ? 'Open in app' : 'Install';
+    const label = row.isWc ? (mobile ? 'Connect' : 'QR code')
+      : detected ? (busy === row.key ? 'Check wallet…' : 'Detected') : mobile ? 'Open in app' : 'Install';
     const inner = (
       <>
         <Icon src={row.icon} monogram={row.monogram} />
@@ -209,11 +221,14 @@ function WalletModal({ onClose, rows, connectTo }) {
         </div>
         <p className="wm__lede">
           FairSwitch runs on <strong>X Layer</strong>. Payments are in USDT.
-          {mobile && ' On a phone, open FairSwitch inside your wallet app to connect.'}
+          {mobile && (rows.wc
+            ? ' On a phone, open FairSwitch in your wallet app, or use WalletConnect.'
+            : ' On a phone, open FairSwitch inside your wallet app to connect.')}
         </p>
 
         <ul role="list" className="wm__list">
           {rows.known.map((r) => <li key={r.key}><Row row={r} /></li>)}
+          {rows.wc && <li><Row row={rows.wc} /></li>}
         </ul>
 
         {rows.others.length > 0 && (

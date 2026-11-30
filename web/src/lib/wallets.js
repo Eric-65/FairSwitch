@@ -1,6 +1,12 @@
 // Wallets the picker always shows, in order. Deep links open this site inside the wallet's
 // in-app browser on phones (where the wallet's provider is injected).
 const enc = encodeURIComponent;
+const isAndroid = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+function okxDeeplink(url) {
+  const path = `wallet/dapp/url?dappUrl=${enc(url)}`;
+  if (isAndroid()) return `intent://${path}#Intent;scheme=okx;S.browser_fallback_url=${enc('https://www.okx.com/download')};end`;
+  return `okx://${path}`;
+}
 
 export const KNOWN_WALLETS = [
   {
@@ -11,8 +17,10 @@ export const KNOWN_WALLETS = [
     legacyId: 'okxLegacy',
     note: 'Recommended for X Layer',
     install: 'https://www.okx.com/web3',
-    // OKX universal link: opens the dapp in the OKX app's Discover browser, or the download page if the app is missing.
-    deeplink: (url) => `https://www.okx.com/download?deeplink=${enc(`okx://wallet/dapp/url?dappUrl=${enc(url)}`)}`,
+    // Opens the dapp in the OKX app's Discover browser. Android gets an intent link (the system
+    // opens the app, or offers a choice like MetaMask's link does; falls back to the download
+    // page if no app handles it). iOS gets the okx:// scheme directly.
+    deeplink: (url) => okxDeeplink(url),
   },
   {
     key: 'metamask',
