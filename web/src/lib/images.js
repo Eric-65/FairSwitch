@@ -60,10 +60,11 @@ export const IMAGES = {
     "widths": [
       640,
       1080,
-      1600
+      1600,
+      2400
     ],
-    "w": 1600,
-    "h": 2398
+    "w": 2400,
+    "h": 1600
   },
   "panel-ebike": {
     "widths": [
