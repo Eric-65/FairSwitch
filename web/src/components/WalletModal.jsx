@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAccount, useConnect, useConnectors, useDisconnect, useSwitchChain } from 'wagmi';
 import { CHAIN_ID } from '../config.js';
-import { KNOWN_WALLETS, KNOWN_RDNS, isMobile, walletErrorMessage } from '../lib/wallets.js';
+import { KNOWN_WALLETS, KNOWN_RDNS, HIDDEN_RDNS, isMobile, walletErrorMessage } from '../lib/wallets.js';
 import { PixelChevron } from './Pixel.jsx';
 import Ring from './Ring.jsx';
 import './WalletModal.css';
@@ -76,11 +76,12 @@ function WalletModal({ onClose }) {
       return { ...w, connector, icon: eip6963?.icon };
     });
     const others = connectors
-      .filter((c) => c.type === 'injected' && !KNOWN_RDNS.has(c.id) && c.id !== 'injected' && !KNOWN_WALLETS.some((w) => w.legacyId === c.id))
+      .filter((c) => c.type === 'injected' && !KNOWN_RDNS.has(c.id) && !HIDDEN_RDNS.has(c.id) && c.id !== 'injected' && !KNOWN_WALLETS.some((w) => w.legacyId === c.id))
       .map((c) => ({ key: c.uid, name: c.name, monogram: c.name.slice(0, 2).toUpperCase(), connector: c, icon: c.icon }));
     const generic = byId.get('injected');
     const anyDetected = known.some((w) => w.connector) || others.length > 0;
-    if (generic && avail[generic.uid] && !anyDetected) {
+    const genericIsHidden = typeof window !== 'undefined' && !!window.ethereum?.isPhantom;
+    if (generic && avail[generic.uid] && !anyDetected && !genericIsHidden) {
       others.push({ key: 'injected', name: 'Browser wallet', monogram: 'W', connector: generic, note: 'Detected in this browser' });
     }
     return { known, others };

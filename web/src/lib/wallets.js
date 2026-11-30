@@ -22,19 +22,12 @@ export const KNOWN_WALLETS = [
     install: 'https://metamask.io/download/',
     deeplink: (url) => `https://metamask.app.link/dapp/${url.replace(/^https?:\/\//, '')}`,
   },
-  {
-    key: 'phantom',
-    name: 'Phantom',
-    monogram: 'P',
-    rdns: ['app.phantom'],
-    legacyId: 'phantom',
-    note: 'May not support X Layer',
-    install: 'https://phantom.com/download',
-    deeplink: (url) => `https://phantom.app/ul/browse/${enc(url)}?ref=${enc(new URL(url).origin)}`,
-  },
 ];
 
 export const KNOWN_RDNS = new Set(KNOWN_WALLETS.flatMap((w) => w.rdns));
+
+// Wallets we deliberately don't offer (no X Layer support yet). Hidden even if installed.
+export const HIDDEN_RDNS = new Set(['app.phantom']);
 
 export function isMobile() {
   if (typeof navigator === 'undefined') return false;

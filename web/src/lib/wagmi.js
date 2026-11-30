@@ -16,7 +16,6 @@ export const xLayer = defineChain({
 export const connectors = [
   injected({ target: { id: 'okxLegacy', name: 'OKX Wallet', provider: (w) => w?.okxwallet } }),
   injected({ target: 'metaMask' }),
-  injected({ target: 'phantom' }),
   injected(), // any other injected wallet (window.ethereum), e.g. a wallet's in-app browser
 ];
 

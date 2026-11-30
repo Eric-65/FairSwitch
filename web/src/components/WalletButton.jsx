@@ -17,7 +17,7 @@ export default function WalletButton({ tone = 'light' }) {
     return (
       <div className={`wallet wallet--${tone}`}>
         <button className="wallet__btn" onClick={open}>Connect wallet</button>
-        <p className="wallet__hint">OKX Wallet, MetaMask, Phantom and other wallets</p>
+        <p className="wallet__hint">OKX Wallet or MetaMask</p>
       </div>
     );
   }
