@@ -8,16 +8,30 @@ import { PixelChevron } from './Pixel.jsx';
 import Ring from './Ring.jsx';
 import './WalletModal.css';
 
-const Ctx = createContext({ open: () => {}, close: () => {} });
+const Ctx = createContext({ open: () => {}, close: () => {}, connecting: null });
 export const useWalletModal = () => useContext(Ctx);
 
 export function WalletModalProvider({ children }) {
   const [isOpen, setOpen] = useState(false);
-  const value = useMemo(() => ({ open: () => setOpen(true), close: () => setOpen(false) }), []);
+  const [connecting, setConnecting] = useState(null);
+  const rows = useWalletRows();
+  const connectTo = useConnectFlow();
+  const close = useCallback(() => setOpen(false), []);
+  // One wallet in this browser (e.g. inside OKX Wallet's or MetaMask's app browser):
+  // "Connect wallet" connects to it straight away. Otherwise show the picker.
+  const open = useCallback(async () => {
+    const detected = [...rows.known, ...rows.others].filter((r) => r.connector);
+    if (detected.length !== 1) return setOpen(true);
+    setConnecting(detected[0].name);
+    const err = await connectTo(detected[0]);
+    setConnecting(null);
+    if (err && !err.cancelled) setOpen(true);
+  }, [rows, connectTo]);
+  const value = useMemo(() => ({ open, close, connecting }), [open, close, connecting]);
   return (
     <Ctx.Provider value={value}>
       {children}
-      <AnimatePresence>{isOpen && <WalletModal onClose={value.close} />}</AnimatePresence>
+      <AnimatePresence>{isOpen && <WalletModal onClose={close} rows={rows} connectTo={connectTo} />}</AnimatePresence>
     </Ctx.Provider>
   );
 }
@@ -35,20 +49,73 @@ function useAvailability(connectors) {
   return ready;
 }
 
-function Icon({ src, monogram }) {
-  if (src) return <img className="wm__icon" src={src} alt="" width="40" height="40" />;
-  return <span className="wm__icon wm__icon--mono" aria-hidden="true">{monogram}</span>;
-}
-
-function WalletModal({ onClose }) {
-  const reduce = useReducedMotion();
+/** Known wallets (OKX, MetaMask) plus any other injected wallets, each with its connector if present. */
+function useWalletRows() {
   const connectors = useConnectors();
   const avail = useAvailability(connectors);
+  return useMemo(() => {
+    const byId = new Map(connectors.map((c) => [c.id, c]));
+    const known = KNOWN_WALLETS.map((w) => {
+      const eip6963 = w.rdns.map((r) => byId.get(r)).find(Boolean);
+      const legacy = byId.get(w.legacyId);
+      const connector = eip6963 || (legacy && avail[legacy.uid] ? legacy : null);
+      return { ...w, connector, icon: eip6963?.icon };
+    });
+    const others = connectors
+      .filter((c) => c.type === 'injected' && !KNOWN_RDNS.has(c.id) && !HIDDEN_RDNS.has(c.id) && c.id !== 'injected' && !KNOWN_WALLETS.some((w) => w.legacyId === c.id))
+      .map((c) => ({ key: c.uid, name: c.name, monogram: c.name.slice(0, 2).toUpperCase(), connector: c, icon: c.icon }));
+    const generic = byId.get('injected');
+    const anyDetected = known.some((w) => w.connector) || others.length > 0;
+    const genericIsHidden = typeof window !== 'undefined' && !!window.ethereum?.isPhantom;
+    if (generic && avail[generic.uid] && !anyDetected && !genericIsHidden) {
+      others.push({ key: 'injected', name: 'Browser wallet', monogram: 'W', connector: generic, note: 'Detected in this browser' });
+    }
+    return { known, others };
+  }, [connectors, avail]);
+}
+
+/**
+ * Connect, then ask for X Layer as its own step so a slow or hidden "Add network" prompt
+ * (common in mobile wallets) never leaves anything stuck. Resolves to null once connected,
+ * or to { message, cancelled } if the connection itself failed.
+ */
+function useConnectFlow() {
   const { connectAsync } = useConnect();
   const { disconnectAsync } = useDisconnect();
   const { switchChainAsync } = useSwitchChain();
   const { isConnected } = useAccount();
   const toast = useToast();
+  return useCallback(async (row, onConnected) => {
+    let res;
+    try {
+      if (isConnected) await disconnectAsync();
+      res = await withTimeout(connectAsync({ connector: row.connector }), 60_000);
+    } catch (e) {
+      const message = walletErrorMessage(e, row.name);
+      const cancelled = /cancel|reject/i.test(message) && !/X Layer/.test(message);
+      if (!onConnected) toast({ tone: cancelled ? undefined : 'error', title: cancelled ? 'Connection cancelled' : 'Couldn’t connect', body: message });
+      return { message, cancelled };
+    }
+    onConnected?.();
+    if (res.chainId === CHAIN_ID) { toast({ title: `Connected with ${row.name}`, body: 'You’re on X Layer.' }); return null; }
+    toast({ key: 'chain', tone: 'pending', title: `Approve X Layer in ${row.name}`, body: 'Your wallet should ask to add or switch to X Layer. If nothing appears, open the wallet app.' });
+    try {
+      await withTimeout(switchChainAsync({ chainId: CHAIN_ID, connector: row.connector }), 90_000);
+      toast({ key: 'chain', title: `Connected with ${row.name}`, body: 'You’re on X Layer.' });
+    } catch (e) {
+      toast({ key: 'chain', tone: 'error', title: 'Not on X Layer yet', body: walletErrorMessage(e, row.name, 'switch'), ttl: 12000 });
+    }
+    return null;
+  }, [isConnected, connectAsync, disconnectAsync, switchChainAsync, toast]);
+}
+
+function Icon({ src, monogram }) {
+  if (src) return <img className="wm__icon" src={src} alt="" width="40" height="40" />;
+  return <span className="wm__icon wm__icon--mono" aria-hidden="true">{monogram}</span>;
+}
+
+function WalletModal({ onClose, rows, connectTo }) {
+  const reduce = useReducedMotion();
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const panelRef = useRef(null);
@@ -69,49 +136,10 @@ function WalletModal({ onClose }) {
     };
   }, [onClose]);
 
-  const rows = useMemo(() => {
-    const byId = new Map(connectors.map((c) => [c.id, c]));
-    const known = KNOWN_WALLETS.map((w) => {
-      const eip6963 = w.rdns.map((r) => byId.get(r)).find(Boolean);
-      const legacy = byId.get(w.legacyId);
-      const connector = eip6963 || (legacy && avail[legacy.uid] ? legacy : null);
-      return { ...w, connector, icon: eip6963?.icon };
-    });
-    const others = connectors
-      .filter((c) => c.type === 'injected' && !KNOWN_RDNS.has(c.id) && !HIDDEN_RDNS.has(c.id) && c.id !== 'injected' && !KNOWN_WALLETS.some((w) => w.legacyId === c.id))
-      .map((c) => ({ key: c.uid, name: c.name, monogram: c.name.slice(0, 2).toUpperCase(), connector: c, icon: c.icon }));
-    const generic = byId.get('injected');
-    const anyDetected = known.some((w) => w.connector) || others.length > 0;
-    const genericIsHidden = typeof window !== 'undefined' && !!window.ethereum?.isPhantom;
-    if (generic && avail[generic.uid] && !anyDetected && !genericIsHidden) {
-      others.push({ key: 'injected', name: 'Browser wallet', monogram: 'W', connector: generic, note: 'Detected in this browser' });
-    }
-    return { known, others };
-  }, [connectors, avail]);
-
   async function connect(row) {
     setBusy(row.key); setError(null);
-    let res;
-    try {
-      if (isConnected) await disconnectAsync();
-      res = await withTimeout(connectAsync({ connector: row.connector }), 60_000);
-    } catch (e) {
-      setError(walletErrorMessage(e, row.name));
-      setBusy(null);
-      return;
-    }
-    // Connected. Close the picker now; ask for X Layer as its own step so a slow or hidden
-    // "Add network" prompt (common in mobile wallets) never leaves the picker stuck.
-    setBusy(null);
-    onClose();
-    if (res.chainId === CHAIN_ID) return toast({ title: `Connected with ${row.name}`, body: 'You’re on X Layer.' });
-    toast({ key: 'chain', tone: 'pending', title: `Approve X Layer in ${row.name}`, body: 'Your wallet should ask to add or switch to X Layer. If nothing appears, open the wallet app.' });
-    try {
-      await withTimeout(switchChainAsync({ chainId: CHAIN_ID, connector: row.connector }), 90_000);
-      toast({ key: 'chain', title: `Connected with ${row.name}`, body: 'You’re on X Layer.' });
-    } catch (e) {
-      toast({ key: 'chain', tone: 'error', title: 'Not on X Layer yet', body: walletErrorMessage(e, row.name, 'switch'), ttl: 12000 });
-    }
+    const err = await connectTo(row, () => { setBusy(null); onClose(); });
+    if (err) { setError(err.message); setBusy(null); }
   }
 
   function Row({ row }) {

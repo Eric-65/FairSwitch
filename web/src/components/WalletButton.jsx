@@ -10,14 +10,16 @@ export default function WalletButton({ tone = 'light' }) {
   const { address, chainId, isConnected, connector } = useAccount();
   const { disconnect } = useDisconnect();
   const { switchChainAsync, isPending } = useSwitchChain();
-  const { open } = useWalletModal();
+  const { open, connecting } = useWalletModal();
   const toast = useToast();
 
   if (!isConnected) {
     return (
       <div className={`wallet wallet--${tone}`}>
-        <button className="wallet__btn" onClick={open}>Connect wallet</button>
-        <p className="wallet__hint">OKX Wallet or MetaMask</p>
+        <button className="wallet__btn" onClick={open} disabled={!!connecting}>
+          {connecting ? 'Check wallet…' : 'Connect wallet'}
+        </button>
+        <p className="wallet__hint">{connecting ? `Approve in ${connecting}` : 'OKX Wallet or MetaMask'}</p>
       </div>
     );
   }
