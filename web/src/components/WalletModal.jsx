@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useAccount, useConnect, useConnectors, useDisconnect, useSwitchChain } from 'wagmi';
 import { CHAIN_ID } from '../config.js';
-import { KNOWN_WALLETS, KNOWN_RDNS, HIDDEN_RDNS, isMobile, walletErrorMessage } from '../lib/wallets.js';
+import { KNOWN_WALLETS, KNOWN_RDNS, HIDDEN_RDNS, XLAYER_NETWORK, isMobile, walletErrorMessage, withTimeout } from '../lib/wallets.js';
+import { useToast } from './Toaster.jsx';
 import { PixelChevron } from './Pixel.jsx';
 import Ring from './Ring.jsx';
 import './WalletModal.css';
@@ -47,6 +48,7 @@ function WalletModal({ onClose }) {
   const { disconnectAsync } = useDisconnect();
   const { switchChainAsync } = useSwitchChain();
   const { isConnected } = useAccount();
+  const toast = useToast();
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const panelRef = useRef(null);
@@ -89,24 +91,32 @@ function WalletModal({ onClose }) {
 
   async function connect(row) {
     setBusy(row.key); setError(null);
+    let res;
     try {
       if (isConnected) await disconnectAsync();
-      const res = await connectAsync({ connector: row.connector });
-      if (res.chainId !== CHAIN_ID) {
-        try { await switchChainAsync({ chainId: CHAIN_ID, connector: row.connector }); }
-        catch (e) { setError(walletErrorMessage(e, row.name, 'switch')); setBusy(null); return; }
-      }
-      onClose();
+      res = await withTimeout(connectAsync({ connector: row.connector }), 60_000);
     } catch (e) {
       setError(walletErrorMessage(e, row.name));
-    } finally {
       setBusy(null);
+      return;
+    }
+    // Connected. Close the picker now; ask for X Layer as its own step so a slow or hidden
+    // "Add network" prompt (common in mobile wallets) never leaves the picker stuck.
+    setBusy(null);
+    onClose();
+    if (res.chainId === CHAIN_ID) return toast({ title: `Connected with ${row.name}`, body: 'You’re on X Layer.' });
+    toast({ key: 'chain', tone: 'pending', title: `Approve X Layer in ${row.name}`, body: 'Your wallet should ask to add or switch to X Layer. If nothing appears, open the wallet app.' });
+    try {
+      await withTimeout(switchChainAsync({ chainId: CHAIN_ID, connector: row.connector }), 90_000);
+      toast({ key: 'chain', title: `Connected with ${row.name}`, body: 'You’re on X Layer.' });
+    } catch (e) {
+      toast({ key: 'chain', tone: 'error', title: 'Not on X Layer yet', body: walletErrorMessage(e, row.name, 'switch'), ttl: 12000 });
     }
   }
 
   function Row({ row }) {
     const detected = !!row.connector;
-    const label = detected ? (busy === row.key ? 'Connecting…' : 'Detected') : mobile ? 'Open in app' : 'Install';
+    const label = detected ? (busy === row.key ? 'Check wallet…' : 'Detected') : mobile ? 'Open in app' : 'Install';
     const inner = (
       <>
         <Icon src={row.icon} monogram={row.monogram} />
@@ -178,6 +188,16 @@ function WalletModal({ onClose }) {
         )}
 
         {error && <p className="wm__error" role="alert">{error}</p>}
+
+        <details className="wm__net">
+          <summary>Add X Layer to your wallet by hand</summary>
+          <dl>
+            {XLAYER_NETWORK.map(([k, v]) => (
+              <div key={k}><dt>{k}</dt><dd className="mono">{v}</dd></div>
+            ))}
+          </dl>
+          <p>MetaMask: Settings → Networks → Add a network → Add a network manually.</p>
+        </details>
 
         <p className="wm__foot"><Ring size={0.8} /> FairSwitch never asks for your seed phrase or private key.</p>
       </motion.div>

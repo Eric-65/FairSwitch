@@ -34,6 +34,24 @@ export function isMobile() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 }
 
+/** X Layer details for adding the network by hand (shown in the picker). */
+export const XLAYER_NETWORK = [
+  ['Network name', 'X Layer'],
+  ['RPC URL', 'https://rpc.xlayer.tech'],
+  ['Chain ID', '196'],
+  ['Currency symbol', 'OKB'],
+  ['Block explorer', 'https://www.oklink.com/x-layer'],
+];
+
+/** Reject with code 'TIMEOUT' if a wallet request hasn't answered in `ms`. */
+export function withTimeout(promise, ms) {
+  let t;
+  const timeout = new Promise((_, reject) => {
+    t = setTimeout(() => { const e = new Error('Wallet did not respond'); e.code = 'TIMEOUT'; reject(e); }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
+}
+
 /** Error codes along the whole `cause` chain (wagmi wraps wallet errors). */
 function codes(err) {
   const out = [];
@@ -50,6 +68,11 @@ function codes(err) {
 export function walletErrorMessage(err, walletName = 'Your wallet', context = 'connect') {
   const all = codes(err);
   const msg = `${err?.shortMessage || err?.message || ''}`;
+  if (all.includes('TIMEOUT')) {
+    return context === 'switch'
+      ? `${walletName} hasn’t answered. Open the wallet and look for an “Add network” or “Switch network” request, or add X Layer by hand (details in Connect wallet).`
+      : `${walletName} hasn’t answered. Open the wallet and look for a pending connection request, then try again.`;
+  }
   const innermost = (() => { let e = err; while (e?.cause) e = e.cause; return e; })();
   const walletCancelled = all.includes(4001) && (context !== 'switch' || innermost?.code === 4001);
   if (walletCancelled || (context !== 'switch' && /user rejected|denied|cancel/i.test(msg))) return 'You cancelled the request in your wallet.';

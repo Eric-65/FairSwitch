@@ -45,6 +45,13 @@
   .wm__status.is-detected { border-color: var(--c-aqua-1); color: var(--c-aqua-1); }
   .wm__sub { color: var(--c-slate-2); margin: var(--s-5) 0 var(--s-2); }
   .wm__error { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--c-alert); background: rgb(255 46 31 / 0.12); color: #ffd3cf; }
+  .wm__net { margin-top: var(--s-5); border: 1px solid var(--c-line-dark); padding: var(--s-3) var(--s-4); }
+  .wm__net summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+  .wm__net dl { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+  .wm__net dl > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--s-3); }
+  .wm__net dt { color: var(--c-slate-2); font-size: 0.85rem; }
+  .wm__net dd { user-select: all; overflow-wrap: anywhere; }
+  .wm__net p { margin-top: var(--s-3); color: var(--c-slate-2); font-size: 0.85rem; }
   .wm__foot { display: flex; gap: var(--s-2); align-items: flex-start; margin-top: var(--s-5); color: var(--c-slate-2); font-size: 0.85rem; }
   .wm__foot .ring { margin-top: 0.2em; }
 }
