@@ -57,6 +57,15 @@ export const IMAGES = {
     "w": 2000,
     "h": 1334
   },
+  "device-studio": {
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "w": 2000,
+    "h": 1123
+  },
   "hero-bg": {
     "widths": [
       640,

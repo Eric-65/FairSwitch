@@ -5,6 +5,8 @@ import Header from '../components/Header.jsx';
 import FloatingCta from '../components/FloatingCta.jsx';
 import StatusWord, { stateFrom } from '../components/StatusWord.jsx';
 import Ring from '../components/Ring.jsx';
+import Picture from '../components/Picture.jsx';
+
 import TextLink from '../components/TextLink.jsx';
 import Footer from '../components/Footer.jsx';
 import { useToast } from '../components/Toaster.jsx';
@@ -118,6 +120,7 @@ export default function VirtualDevice() {
             {/* ── Product card ── */}
             <section className="vd__card" aria-label="Virtual device">
               <div className="vd__studio">
+                <Picture slot="device-studio" alt="" focus="50% 45%" className="vd__backdrop" sizes="(min-width: 64rem) 45vw, 92vw" />
                 <Bulb state={bulb} />
                 <div className={`vd__relay ${outputs[1] ? 'is-on' : ''}`} aria-hidden="true">
                   <span className="vd__relay-arm" />
