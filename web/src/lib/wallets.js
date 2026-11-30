@@ -11,7 +11,8 @@ export const KNOWN_WALLETS = [
     legacyId: 'okxLegacy',
     note: 'Recommended for X Layer',
     install: 'https://www.okx.com/web3',
-    deeplink: (url) => `okx://wallet/dapp/url?dappUrl=${enc(url)}`,
+    // OKX universal link: opens the dapp in the OKX app's Discover browser, or the download page if the app is missing.
+    deeplink: (url) => `https://www.okx.com/download?deeplink=${enc(`okx://wallet/dapp/url?dappUrl=${enc(url)}`)}`,
   },
   {
     key: 'metamask',

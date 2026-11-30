@@ -41,10 +41,20 @@ function useAvailability(connectors) {
   const [ready, setReady] = useState({});
   useEffect(() => {
     let live = true;
-    Promise.all(connectors.map(async (c) => {
+    const check = () => Promise.all(connectors.map(async (c) => {
       try { return [c.uid, !!(await c.getProvider())]; } catch { return [c.uid, false]; }
     })).then((pairs) => { if (live) setReady(Object.fromEntries(pairs)); });
-    return () => { live = false; };
+    check();
+    // Some in-app wallet browsers inject their provider after the page starts; look again.
+    const timers = [300, 1000, 2500].map((ms) => setTimeout(check, ms));
+    window.addEventListener('ethereum#initialized', check);
+    window.addEventListener('load', check);
+    return () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      window.removeEventListener('ethereum#initialized', check);
+      window.removeEventListener('load', check);
+    };
   }, [connectors]);
   return ready;
 }
