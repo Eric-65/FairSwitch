@@ -12,7 +12,7 @@ Every sentence the site or submission states as fact must have a row here. Statu
 | "Overpayments are never taken" | `test_overpay_onlyRemainingIsTaken` | ✅ |
 | "Terms can't be changed after registration" | No setter in `FairSwitchRegistry` | ✅ |
 | Devices registered / USDT paid | Live `deviceCount()` / `totalVolume()` once deployed; "demo" label until then | ⏳ |
-| 63% → 40% interest after lockouts explained (n = 1,327) | L-IFT survey via CGAP. Need the exact link | ⏳ |
+| 63% → 40% interest after lockouts explained (n = 1,327) | Source: [CGAP, “Remote Lockouts: The Dark Side of Pay-as-You-Go Solar?”](https://www.cgap.org/blog/remote-lockouts-dark-side-of-pay-you-go-solar). 2026-12-06: the page could not be fetched from the build environment. A search snippet shows “interest in acquiring solar via PAYGo dropped to 40 percent”; the 63% figure and n = 1,327 are **not confirmed**. Not used on the site or in the submission | ⏳ do not use until read in full |
 | "Immutable" | TapeOut processors are upgradeable (TAP-10) | ❌ use "pinned and verifiable" |
 | "First payment-controlled relay" | LNbits, OpenPAYGO | ❌ |
 | "Prevents rewiring" | Physically impossible | ❌ |

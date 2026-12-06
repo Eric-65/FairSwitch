@@ -4,7 +4,7 @@
 
 ## 1. Problem
 
-PAYG machines (solar kits, freezers, laundry machines, battery packs, e-bikes) are locked remotely when a payment is missed. The rule (grace days, partial payments, what happens after payoff) lives on a private server or in closed firmware and can change silently. In one survey of 1,327 customers, interest in PAYG fell from 63% to 40% once lockouts were explained (L-IFT survey, reported by CGAP. Source link: TODO, add to CLAIMS.md before publishing).
+PAYG machines (solar kits, freezers, laundry machines, battery packs, e-bikes) are locked remotely when a payment is missed. The rule (grace days, partial payments, what happens after payoff) lives on a private server or in closed firmware and can change silently. CGAP has reported that lockouts put many prospective customers off PAYG ([“Remote Lockouts: The Dark Side of Pay-as-You-Go Solar?”](https://www.cgap.org/blog/remote-lockouts-dark-side-of-pay-you-go-solar)). The exact survey figures are not yet confirmed; see CLAIMS.md before quoting any number.
 
 ## 2. Solution
 
@@ -49,7 +49,7 @@ TAP-02 supports a LATCH whose `d` may point forward, so `OWNED` could live insid
 
 ## 4. FairSwitchRegistry
 
-- `registerDevice(deviceId, price, dailyRate, graceDays, processor, circuitId, netlistHash)`. Terms are **immutable** after registration.
+- `registerDevice(deviceId, price, dailyRate, graceDays, processor, circuitId, netlistHash)`. Terms are **fixed** after registration (the contract has no function to change them).
 - `pay(deviceId, amount)`. Pulls `min(amount, price − totalPaid)` from the payer straight to the operator (the excess is never taken). Extends `paidUntil = max(now, paidUntil) + accepted·1 day / dailyRate`, sets `owned` at payoff, and emits `Paid`.
 - `inputBits(deviceId)`. The packed byte for `eval` (STATE_VALID = 1, TAMPER = 0 on chain).
 - `status(deviceId)`. Calls `processor.eval(circuitId, inputBits)`.
