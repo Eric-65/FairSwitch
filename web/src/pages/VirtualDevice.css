@@ -85,3 +85,11 @@
   .vd__honest { flex-basis: 100%; display: flex; gap: var(--s-2); color: var(--c-slate-2); max-width: 60ch; }
   .vd__honest .ring { margin-top: 0.2em; }
 }
+
+@layer components {
+  .vd__live { margin-top: var(--s-5); color: var(--c-white); }
+  .vd__live small { display: block; font-weight: 400; color: #9a9ca2; font-size: 0.85rem; }
+  .vd__live.is-off { opacity: 0.7; cursor: not-allowed; }
+  .vd__live-err { color: #ff8a7f; font-weight: 600; margin-top: var(--s-2); }
+  .tag--live { background: var(--c-signal); color: var(--c-ink); }
+}

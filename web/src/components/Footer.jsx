@@ -18,7 +18,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="wrap">
         <ul role="list" className="footer__rows">
-          {LINKS.map((l) => (
+          {LINKS.filter((l) => !l.placeholder).map((l) => (
             <li key={l.label}>
               {l.placeholder ? (
                 <span className="footer__row is-placeholder" aria-disabled="true">
