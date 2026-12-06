@@ -4,5 +4,21 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build:web",
   "outputDirectory": "web/dist",
-  "rewrites": [{ "source": "/((?!assets/|img/|favicon).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!assets/|img/|favicon).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/golive",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
 }

@@ -163,7 +163,7 @@ export default function Landing() {
               <Stat label="Inputs proven" value="64/64" volt note="exhaustive test, every input combination" />
               <Stat label="Relocks after payoff" value="0" note="in 64/64 cases + 5,000 fuzz runs" />
               <Stat label="Devices registered" value={registryLive ? (count != null ? String(count) : '…') : '—'} live={registryLive ? true : false} />
-              <Stat label="USDT paid" value={registryLive ? (volume != null ? usdt(volume, 0) : '…') : '—'} live={registryLive ? true : false} />
+              <Stat label="USDT paid" value={registryLive ? (volume != null ? usdt(volume, volume < 100_000_000n ? 2 : 0) : '…') : '—'} live={registryLive ? true : false} />
             </dl>
             <p className="proof__foot">Numbers marked live are read from X Layer. The others link to tests in the repo — <TextLink href="https://github.com/eric-65/fairswitch/blob/main/docs/CLAIMS.md">see the evidence</TextLink>.</p>
           </div>

@@ -1,0 +1,15 @@
+{
+  "chainId": 196,
+  "network": "X Layer mainnet",
+  "status": "not deployed yet — fill via /golive, then commit",
+  "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+  "usdt0": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
+  "netlistHash": "0xd0b1c483d80c233f7b4988ae5cc8029d5b6708610e2b829cbcfbf31248b9b1eb",
+  "circuitId": null,
+  "registry": null,
+  "registryBlock": null,
+  "demoDevice": null,
+  "txs": {},
+  "liveEval": null,
+  "updatedAt": null
+}

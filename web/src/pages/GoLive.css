@@ -1,0 +1,26 @@
+@layer components {
+  .gl__warn { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; padding: var(--s-4); border: 1px solid var(--c-signal-ink); margin-bottom: var(--s-6); font-weight: 600; }
+  .gl__steps { list-style: none; padding: 0; display: grid; gap: var(--s-6); counter-reset: none; }
+  .gl__step { background: var(--c-white); border: 1px solid var(--c-fog); padding: clamp(1rem, 4vw, 2rem); display: grid; gap: var(--s-4); }
+  .gl__step.is-locked { opacity: 0.55; }
+  .gl__step.is-done { border-color: #1f9d55; }
+  .gl__head { display: flex; gap: var(--s-3); align-items: center; }
+  .gl__head h2 { font-size: clamp(1.3rem, 4vw, 1.8rem); letter-spacing: -0.02em; }
+  .gl__badge { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--c-ink); color: var(--c-white); }
+  .is-done .gl__badge { background: transparent; font-size: 1.4rem; }
+  .gl__what { color: var(--c-graphite-2); max-width: 62ch; }
+  .gl__result { font-weight: 600; overflow-wrap: anywhere; }
+  .gl__result a, .gl__log a, .gl__confirm a { text-decoration: underline; text-decoration-color: var(--c-signal-ink); }
+  .gl__confirm { border: 1px solid var(--c-ink); padding: var(--s-4); display: grid; gap: var(--s-3); }
+  .gl__confirm dl { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: var(--s-2) var(--s-4); font-size: 0.95rem; }
+  .gl__confirm dt { font-weight: 700; }
+  .gl__confirm dd { overflow-wrap: anywhere; }
+  @media (max-width: 30rem) { .gl__confirm dl { grid-template-columns: 1fr; } .gl__confirm dd { margin-bottom: var(--s-2); } }
+  .gl__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .gl__actions .btn[aria-disabled='true'] { pointer-events: none; opacity: 0.5; }
+  .gl__log { list-style: none; padding: 0; font-size: 0.9rem; color: var(--c-graphite-2); display: grid; gap: 0.3em; overflow-wrap: anywhere; }
+  .gl__log li::before { content: '› '; color: var(--c-signal-ink); }
+  .gl__err { color: #b42318; font-weight: 600; overflow-wrap: anywhere; }
+  .gl__record { margin-top: var(--section-y); display: grid; gap: var(--s-4); }
+  .gl__record pre { background: var(--c-ink); color: #e9e9ea; padding: var(--s-4); overflow-x: auto; font-size: 0.8rem; max-width: 100%; }
+}

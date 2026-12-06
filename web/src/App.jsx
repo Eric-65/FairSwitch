@@ -12,6 +12,7 @@ const VirtualDevice = lazy(() => import('./pages/VirtualDevice.jsx'));
 const DeviceStatus = lazy(() => import('./pages/DeviceStatus.jsx'));
 const Operator = lazy(() => import('./pages/Operator.jsx'));
 const CircuitPage = lazy(() => import('./pages/CircuitPage.jsx'));
+const GoLive = lazy(() => import('./pages/GoLive.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 15_000 } } });
@@ -46,6 +47,7 @@ export default function App() {
               <Route path="/d/:deviceId" element={<DeviceStatus />} />
               <Route path="/operator" element={<Operator />} />
               <Route path="/circuit" element={<CircuitPage />} />
+              <Route path="/golive" element={<GoLive />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>

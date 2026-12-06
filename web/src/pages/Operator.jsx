@@ -10,14 +10,14 @@ import Footer from '../components/Footer.jsx';
 import { PixelChevron } from '../components/Pixel.jsx';
 import { useToast } from '../components/Toaster.jsx';
 import { registryLive, circuitLive } from '../hooks/useChain.js';
-import { ADDR, CHAIN_ID, oklinkTx } from '../config.js';
+import { ADDR, CHAIN_ID, REGISTRY_BLOCK, oklinkTx } from '../config.js';
 import { registryAbi } from '../lib/abi.js';
 import { PINNED_HASH } from '../lib/circuit.js';
 import { toDeviceId } from '../lib/device.js';
 import { toUsdtUnits, usdt, short } from '../lib/format.js';
 import './Operator.css';
 
-const FROM_BLOCK = import.meta.env.VITE_REGISTRY_BLOCK ? BigInt(import.meta.env.VITE_REGISTRY_BLOCK) : 0n;
+const FROM_BLOCK = REGISTRY_BLOCK;
 const evRegistered = parseAbiItem('event DeviceRegistered(bytes32 indexed deviceId, address indexed operator, uint256 price, uint256 dailyRate, uint32 graceDays, address processor, uint256 circuitId, bytes32 netlistHash)');
 const evPaid = parseAbiItem('event Paid(bytes32 indexed deviceId, address indexed payer, uint256 amount, uint256 totalPaid, uint64 paidUntil, bool owned)');
 
