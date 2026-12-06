@@ -24,3 +24,9 @@
   .gl__record { margin-top: var(--section-y); display: grid; gap: var(--s-4); }
   .gl__record pre { background: var(--c-ink); color: #e9e9ea; padding: var(--s-4); overflow-x: auto; font-size: 0.8rem; max-width: 100%; }
 }
+
+/* Dark head so the orange wordmark stays visible (the operator page's orange head hides it). */
+@layer components {
+  .golive .op__head { background: var(--c-ink); }
+  .golive .op__head .wallet__hint { color: var(--c-slate-2); }
+}

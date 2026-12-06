@@ -14,6 +14,7 @@ import { walletErrorMessage } from '../lib/wallets.js';
 import { usdt } from '../lib/format.js';
 import registryArtifact from '../lib/artifacts/FairSwitchRegistry.json';
 import { reference, bitsOf } from '../../../circuit/src/lockout.js';
+import './Operator.css';
 import './GoLive.css';
 
 const PROCESSOR = ADDR.processor;
@@ -295,14 +296,14 @@ export default function GoLive() {
 
   return (
     <>
-      <Header tone="light" />
+      <Header />
       <main id="main" className="op golive">
         <header className="op__head">
           <div className="wrap">
             <p className="op__kicker">maintainer · hidden page</p>
             <h1 className="op__title">Go live on X Layer</h1>
             <p className="op__sub">Four steps. Your wallet signs each one. Each step reads its result back from chain before it shows ✅.</p>
-            <WalletButton tone="light" />
+            <WalletButton tone="dark" />
           </div>
         </header>
 
