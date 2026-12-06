@@ -71,3 +71,21 @@ Live reports are committed under `docs/verification/`.
 2. **Is TAP-02 available?** `Tajudeeen/netlist` comments say it was removed. It is present in `TapeOutProtocol/TAPs` as of today.
 3. **Factory upgraded.** TAP-10 lists implementation `0x7495…d17b`. The live slot is `0x336e…ae2a`, and fees moved from OKB to the BEM token. This is exactly the upgradeability TAP-10 warns about, and it's why devices pin the netlist hash.
 4. **Tape-out fee.** TAP-02 cites 0.0002 BNB on BSC. On X Layer it is 0.0013 OKB (verified). Read `TAPEOUT_FEE` live before sending (`msg.value` must match exactly).
+
+## 6. Go-live rehearsal on a mainnet fork, 2026-12-06
+
+`/golive` run end to end against `anvil --fork-url https://rpc.xlayer.tech --chain-id 196` (fork block 77791552). The browser's RPC traffic and a stand-in EIP-6963 wallet were routed to the fork (Playwright). Nothing was broadcast to mainnet.
+
+| Step | Result on fork |
+|---|---|
+| Live quote | mintPrice 0.0001 OKB × 19 + protocolFee 0.00066 = 0.00256 OKB; `TAPEOUT_FEE` 0.0013 OKB; **total 0.00386 OKB** + gas |
+| 1. Mint 19 NAND + `tapeout(netlist, 6, 3)` | Circuit ID parsed from the processor's ERC-721 `Transfer(0 → sender, id)`: 45 on the fork. `keccak256(netlist(45))` = pinned hash. **Live `eval()` 64/64** vs. the reference formulas |
+| 2. Deploy `FairSwitchRegistry(USDT0)` from `web/src/lib/artifacts/FairSwitchRegistry.json` | Code on chain, `usdt()` = USDT0. A dry-run `eth_call` create against the **real** mainnet node (reth, X Layer v0.0.7) also succeeded, so the Cancun bytecode (PUSH0) is accepted; gas ≈ 1.0M |
+| 3. `registerDevice(keccak256("fairswitch-demo-001"), 5 USDT, 0.10/day, 3 days, OrderGuard, id, hash)` | `getDevice` matches what was sent |
+| 4. Pay 0.20 USDT0 via `/d/fairswitch-demo-001` (approve + pay, 390 px wide) | Status Locked → On, 2 days credit; "Verify the rule" 4/4 ✓ incl. on-chain `eval()` match; landing shows 1 device / 0.20 USDT |
+| Live mode on `/device/demo` | Follows the device through on → grace (+2.5 days) → locked (+6.5 days); local eval of the chain-fetched netlist agrees with `status()` each time |
+| Error paths | Rejected signature → "You rejected the request… Nothing was sent", later steps stay locked. Wrong network → switch banner, step buttons disabled |
+
+Finding: the well-known Anvil test address `0xf39F…2266` has an EIP-7702 delegation on X Layer mainnet, and the transistor `mint` reverts for it. A plain EOA mints fine. `/golive` simulates every call before asking for a signature, so a wallet in this situation gets an error message, not a failed transaction.
+
+Gas price at the time: 0.02 gwei.
