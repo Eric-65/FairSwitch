@@ -46,7 +46,7 @@ You need about 3 minutes. Steps 1–5 need no wallet.
 4. **Go offline.** Under **Run offline**, flip the **Online** switch off and drag time again. The device still changes state, because it runs the gates itself.
 5. **Pay it off, then tamper.** Tap **Pay it off** to reach **Owned**, then drag time to the end: it stays on. Tap **Swap in modified netlist**. The hash doesn't match, so the device refuses it, and OWNED still keeps the relay on.
 6. **Look at the rule.** At https://fairswitch-pi.vercel.app/circuit, toggle the inputs and watch the signals move through the 19 gates.
-7. **Check it against X Layer** (needs OKX Wallet or MetaMask on X Layer for paying; verifying needs no wallet). Open https://fairswitch-pi.vercel.app/d/fairswitch-demo-001 and tap **Verify the rule**. Four checks appear: fetched from the processor → hash matches → local eval → on-chain `eval()` matches. You can top up the device with 0.10 USDT0 per day.
+7. **Check it against X Layer** (available once the mainnet device is registered; until then the page runs in labelled demo mode). Open https://fairswitch-pi.vercel.app/d/fairswitch-demo-001 and tap **Verify the rule**. Four checks appear: fetched from the processor → hash matches → local eval → on-chain `eval()` matches. Paying needs OKX Wallet or MetaMask on X Layer (0.10 USDT0 per day); verifying needs no wallet.
 
 On a phone, open the link inside the OKX Wallet app's browser, or tap **Connect wallet → OKX Wallet**.
 
